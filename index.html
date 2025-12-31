@@ -5,6 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo App</title>
     <style>
+        :root {
+            --bg-gradient-start: #667eea;
+            --bg-gradient-end: #764ba2;
+            --container-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #999999;
+            --input-border: #e0e0e0;
+            --input-focus: #667eea;
+            --btn-primary: #667eea;
+            --btn-primary-hover: #5568d3;
+            --btn-danger: #e74c3c;
+            --btn-danger-hover: #c0392b;
+            --item-bg: #f8f9fa;
+            --shadow: rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-theme {
+            --bg-gradient-start: #1a1a2e;
+            --bg-gradient-end: #16213e;
+            --container-bg: #0f3460;
+            --text-primary: #e4e4e4;
+            --text-secondary: #a0a0a0;
+            --input-border: #2a4365;
+            --input-focus: #4a90e2;
+            --btn-primary: #4a90e2;
+            --btn-primary-hover: #357abd;
+            --btn-danger: #e74c3c;
+            --btn-danger-hover: #c0392b;
+            --item-bg: #1a2b4a;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,27 +45,53 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            transition: background 0.3s ease;
         }
 
         .container {
-            background: white;
+            background: var(--container-bg);
             border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 40px var(--shadow);
             padding: 30px;
             width: 100%;
             max-width: 500px;
+            position: relative;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: 2px solid var(--text-secondary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--btn-primary);
+            transform: rotate(20deg);
         }
 
         h1 {
-            color: #333;
+            color: var(--text-primary);
             margin-bottom: 30px;
             text-align: center;
+            transition: color 0.3s ease;
         }
 
         .input-container {
@@ -45,20 +103,22 @@
         #todoInput {
             flex: 1;
             padding: 12px 15px;
-            border: 2px solid #e0e0e0;
+            border: 2px solid var(--input-border);
             border-radius: 5px;
             font-size: 16px;
-            transition: border-color 0.3s;
+            background: var(--container-bg);
+            color: var(--text-primary);
+            transition: border-color 0.3s, background 0.3s, color 0.3s;
         }
 
         #todoInput:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: var(--input-focus);
         }
 
         #addBtn {
             padding: 12px 25px;
-            background: #667eea;
+            background: var(--btn-primary);
             color: white;
             border: none;
             border-radius: 5px;
@@ -68,7 +128,7 @@
         }
 
         #addBtn:hover {
-            background: #5568d3;
+            background: var(--btn-primary-hover);
         }
 
         #todoList {
@@ -79,20 +139,20 @@
             display: flex;
             align-items: center;
             padding: 15px;
-            background: #f8f9fa;
+            background: var(--item-bg);
             border-radius: 5px;
             margin-bottom: 10px;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
         }
 
         .todo-item:hover {
             transform: translateX(5px);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px var(--shadow);
         }
 
         .todo-text {
             flex: 1;
-            color: #333;
+            color: var(--text-primary);
             font-size: 16px;
             cursor: pointer;
             transition: color 0.3s;
@@ -100,12 +160,12 @@
 
         .todo-text.completed {
             text-decoration: line-through;
-            color: #999;
+            color: var(--text-secondary);
         }
 
         .delete-btn {
             padding: 8px 15px;
-            background: #e74c3c;
+            background: var(--btn-danger);
             color: white;
             border: none;
             border-radius: 5px;
@@ -114,19 +174,21 @@
         }
 
         .delete-btn:hover {
-            background: #c0392b;
+            background: var(--btn-danger-hover);
         }
 
         .empty-state {
             text-align: center;
-            color: #999;
+            color: var(--text-secondary);
             padding: 40px 20px;
             font-size: 18px;
+            transition: color 0.3s;
         }
     </style>
 </head>
 <body>
     <div class="container">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
         <h1>📝 My Todo List</h1>
         <div class="input-container">
             <input 
@@ -144,6 +206,22 @@
         const todoInput = document.getElementById('todoInput');
         const addBtn = document.getElementById('addBtn');
         const todoList = document.getElementById('todoList');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // Load theme preference
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+            themeToggle.textContent = '☀️';
+        }
+
+        // Toggle theme
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            themeToggle.textContent = isDark ? '☀️' : '🌙';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
 
         // Load todos from localStorage
         let todos = JSON.parse(localStorage.getItem('todos')) || [];
